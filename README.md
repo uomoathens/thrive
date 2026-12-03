@@ -6,7 +6,7 @@
 
 **[Try the interactive version →](https://uomoathens.github.io/thrive/)**
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24170979.svg)](https://doi.org/10.5281/zenodo.24170979)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24791525.svg)](https://doi.org/10.5281/zenodo.24791525)
 
 THRIVE is the companion software to the book *AI for Resilient Cities: Predicting, Protecting, and Thriving in a Changing Climate* (Springer, Cham, 2027, [link.springer.com/book/9783032364166](https://link.springer.com/book/9783032364166)). It takes the three verbs in the title and turns each into a question.
 
@@ -271,9 +271,9 @@ The book:
 
 > Sargiotis, D. (2027). *AI for Resilient Cities: Predicting, Protecting, and Thriving in a Changing Climate*. Springer, Cham. ISBN 978-3-032-36416-6 (hardcover), 978-3-032-36417-3 (eBook). https://link.springer.com/book/9783032364166
 
-The software (this DOI always leads to the latest release):
+The software:
 
-> Sargiotis, D. (2026). *THRIVE: Trustworthy Hazard-to-Recovery Intelligence for Vulnerability-aware Equity* (Version 0.8.2) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24170979
+> Sargiotis, D. (2026). *THRIVE: Trustworthy Hazard-to-Recovery Intelligence for Vulnerability-aware Equity* (Version 0.8.2) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24791525
 
 The related audit:
 
@@ -283,7 +283,7 @@ See also [CITATION.cff](CITATION.cff).
 
 ## Licence
 
-Copyright © 2026 Dimitrios Sargiotis. THRIVE is licensed under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0): it may be used, run, studied and changed for noncommercial purposes, such as research, teaching and work by public bodies, provided the copyright notice and the licence are kept. Any commercial use requires a separate written licence from the copyright holder. See [LICENSE](LICENSE). 
+Copyright © 2026 Dimitrios Sargiotis. THRIVE is licensed under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0): it may be used, run, studied and changed for noncommercial purposes, such as research, teaching and work by public bodies, provided the copyright notice and the licence are kept. Any commercial use requires a separate written licence from the copyright holder. See [LICENSE](LICENSE).
 
 ## Author
 
