@@ -283,7 +283,7 @@ See also [CITATION.cff](CITATION.cff).
 
 ## Licence
 
-Copyright © 2026 Dimitrios Sargiotis. THRIVE is licensed under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0): it may be used, run, studied and changed for noncommercial purposes, such as research, teaching and work by public bodies, provided the copyright notice and the licence are kept. Any commercial use requires a separate written licence from the copyright holder. See [LICENSE](LICENSE). Earlier releases distributed under MIT remain governed by their original terms.
+Copyright © 2026 Dimitrios Sargiotis. THRIVE is licensed under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0): it may be used, run, studied and changed for noncommercial purposes, such as research, teaching and work by public bodies, provided the copyright notice and the licence are kept. Any commercial use requires a separate written licence from the copyright holder. See [LICENSE](LICENSE). 
 
 ## Author
 
