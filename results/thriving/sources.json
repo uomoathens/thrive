@@ -1,0 +1,30 @@
+{
+  "retrieved_at": "2026-11-23T17:31:14+00:00",
+  "stac": "https://earth-search.aws.element84.com/v1",
+  "collection": "sentinel-2-c1-l2a",
+  "bbox": [
+    21.13713373914928,
+    38.78505965555249,
+    24.020849367520796,
+    40.238393873514724
+  ],
+  "periods": {
+    "flood_date": "2023-09-07",
+    "baseline": [
+      "2019-01-01",
+      "2021-12-31"
+    ],
+    "after": [
+      "2023-09-11",
+      "2024-12-31"
+    ]
+  },
+  "cells_file": "results/phase-b/cells.gpkg",
+  "study_cells": 8784,
+  "pixel_size_m": 40,
+  "valid_scene_classes": [
+    4,
+    5,
+    6
+  ]
+}
