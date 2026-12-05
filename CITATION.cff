@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite it and the book it builds on, as below."
+message: "Copyright (c) 2026 Dimitrios Sargiotis. All rights reserved. If you refer to this software, please cite it and the book it builds on, as below."
 title: "THRIVE: Trustworthy Hazard-to-Recovery Intelligence for Vulnerability-aware Equity"
 type: software
 authors:
@@ -7,9 +7,8 @@ authors:
     given-names: Dimitrios
     affiliation: "National Technical University of Athens"
     orcid: "https://orcid.org/0009-0006-3644-4561"
-version: 0.8.2
-date-released: 2026-12-03
-license: PolyForm-Noncommercial-1.0.0
+version: 0.9.0
+date-released: 2026-12-05
 repository-code: "https://github.com/uomoathens/thrive"
 keywords:
   - just resilience

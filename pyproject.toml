@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "thrive"
-version = "0.8.2"
+version = "0.9.0"
 description = "THRIVE: Trustworthy Hazard-to-Recovery Intelligence for Vulnerability-aware Equity. Companion software to the book AI for Resilient Cities (Springer, 2027)."
 readme = "README.md"
 license-files = ["LICENSE"]
@@ -12,6 +12,7 @@ requires-python = ">=3.11"
 authors = [{ name = "Dimitrios Sargiotis" }]
 keywords = ["just resilience", "climate adaptation", "algorithmic fairness", "disaster recovery", "federated learning"]
 classifiers = [
+  "License :: Other/Proprietary License",
   "Programming Language :: Python :: 3",
   "Intended Audience :: Science/Research",
   "Topic :: Scientific/Engineering",

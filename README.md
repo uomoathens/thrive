@@ -6,8 +6,6 @@
 
 **[Try the interactive version →](https://uomoathens.github.io/thrive/)**
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24791525.svg)](https://doi.org/10.5281/zenodo.24791525)
-
 THRIVE is the companion software to the book *AI for Resilient Cities: Predicting, Protecting, and Thriving in a Changing Climate* (Springer, Cham, 2027, [link.springer.com/book/9783032364166](https://link.springer.com/book/9783032364166)). It takes the three verbs in the title and turns each into a question.
 
 Predicting asks where the next flood will hit and who lives there. Protecting asks who gets protected first when the money for flood works runs out, as it always does. Thriving is the question most systems skip. After the water goes down, which neighbourhoods are back on their feet within weeks, and which are still waiting months later?
@@ -18,7 +16,7 @@ THRIVE answers the three in a loop, so that what we learn after one flood change
 
 ![tests](https://github.com/uomoathens/thrive/actions/workflows/ci.yml/badge.svg)
 
-Version 0.8.2 holds the four core calculations, each with its own tests, and pipelines for real data on Greece, all of which run on GitHub. Phase 1, on who was in the water of Storm Daniel in Thessaly, keeps its results in `results/phase-b`; Phase 2, on how the flooded land of Thessaly came back, in `results/thriving`; and Phase 3, on wildfires, regional growth and Tourism in the 52 regions of Greece, in `results/phase-c`. Phase 4, on heat and street trees in Attica, runs in the companion repository [BUARO](https://github.com/uomoathens/buaro). A summary of each is below, and the figures in this README and on the interactive page are copied from those results automatically after every run. The calculations are checked on worked examples, which give exactly the numbers on the interactive page. The charts below show published figures or simple examples, and each caption says which.
+Version 0.9.0 holds the four core calculations, each with its own tests, and pipelines for real data on Greece, all of which run on GitHub. Phase 1, on who was in the water of Storm Daniel in Thessaly, keeps its results in `results/phase-b`; Phase 2, on how the flooded land of Thessaly came back, in `results/thriving`; and Phase 3, on wildfires, regional growth and Tourism in the 52 regions of Greece, in `results/phase-c`. Phase 4, on heat and street trees in Attica, runs in the companion repository [BUARO](https://github.com/uomoathens/buaro). A summary of each is below, and the figures in this README and on the interactive page are copied from those results automatically after every run. The calculations are checked on worked examples, which give exactly the numbers on the interactive page. The charts below show published figures or simple examples, and each caption says which.
 
 To try it:
 
@@ -262,7 +260,7 @@ results/phase-b/   Phase 1 results, written by GitHub Actions
 results/thriving/  Phase 2 results, written by GitHub Actions
 results/phase-c/   Phase 3 results, written by GitHub Actions
 CITATION.cff       how to cite this repository and the book
-LICENSE            PolyForm Noncommercial 1.0.0
+LICENSE            All rights reserved
 ```
 
 ## Citation
@@ -273,7 +271,7 @@ The book:
 
 The software:
 
-> Sargiotis, D. (2026). *THRIVE: Trustworthy Hazard-to-Recovery Intelligence for Vulnerability-aware Equity* (Version 0.8.2) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24791525
+> Sargiotis, D. (2026). *THRIVE: Trustworthy Hazard-to-Recovery Intelligence for Vulnerability-aware Equity* (Version 0.9.0) [Computer software]. https://github.com/uomoathens/thrive
 
 The related audit:
 
@@ -283,7 +281,7 @@ See also [CITATION.cff](CITATION.cff).
 
 ## Licence
 
-Copyright © 2026 Dimitrios Sargiotis. THRIVE is licensed under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0): it may be used, run, studied and changed for noncommercial purposes, such as research, teaching and work by public bodies, provided the copyright notice and the licence are kept. Any commercial use requires a separate written licence from the copyright holder. See [LICENSE](LICENSE).
+Copyright © 2026 Dimitrios Sargiotis. All rights reserved. The code and the results are public so that they can be read and checked, but no licence is granted: copying, running, changing, sharing or any other use, commercial or noncommercial, requires the prior written permission of the copyright holder. Requests: thrive@thriveresilience.eu. See [LICENSE](LICENSE).
 
 ## Author
 
