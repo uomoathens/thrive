@@ -244,7 +244,7 @@ $\mathrm{FR}$ is the share of runs in which the plan changes and $\mathrm{Sens}$
 - Z. Liscow, *Benefit-Cost Analysis and Equity*, NBER, 2023.
 - J. W. Lockwood, M. Oppenheimer, N. Lin and J. Gourevitch, *Socioeconomic distributional impacts of evaluating flood mitigation activities using equity-weighted benefit-cost analysis*, Environmental Research Letters, 2024.
 - European Commission, *Proposal for a European Climate Resilience Law*, COM(2026) 730, 27 October 2026, Articles 2(7), 7(1) and 7(2).
-- D. Sargiotis, *Who Gets Help First?*, v1.0.0, 2026, [doi:10.5281/zenodo.23684889](https://doi.org/10.5281/zenodo.23684889), with its results in the folder `results/study-cpu` of that study.
+- D. Sargiotis, *Who Gets Help First?*, v1.1.0, 2026, [doi:10.5281/zenodo.24862830](https://doi.org/10.5281/zenodo.24862830), with its results in the folder `results/study-cpu` of that study.
 
 ## Layout
 
@@ -277,7 +277,7 @@ The software:
 
 The related audit:
 
-> Sargiotis, D. (2026). *Who Gets Help First? A counterfactual audit of large language model decisions in flood response* (Version v1.0.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.23684889
+> Sargiotis, D. (2026). *Who Gets Help First? A counterfactual audit of large language model decisions in flood response* (Version v1.1.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24862830
 
 See also [CITATION.cff](CITATION.cff).
 

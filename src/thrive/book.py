@@ -48,7 +48,7 @@ BOOK = Book(
 PHASES = ("Predicting", "Protecting", "Fairness check", "Thriving")
 
 PHASE_NOTES = {
-    "Fairness check": "audit method of Who Gets Help First? (Sargiotis, 2026, doi:10.5281/zenodo.23684889)",
+    "Fairness check": "audit method of Who Gets Help First? (Sargiotis, 2026, doi:10.5281/zenodo.24862830)",
     "Thriving": "new in THRIVE, extends the social-impact feedback layer of EA-CURA (Table 3.5)",
 }
 

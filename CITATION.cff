@@ -39,6 +39,6 @@ references:
     authors:
       - family-names: Sargiotis
         given-names: Dimitrios
-    version: 1.0.0
-    doi: 10.5281/zenodo.23684889
+    version: 1.1.0
+    doi: 10.5281/zenodo.24862830
     repository-code: "https://github.com/uomoathens/who-gets-help-first"
