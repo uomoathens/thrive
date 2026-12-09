@@ -1,0 +1,95 @@
+name: thriving
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [phase-b]
+    types: [completed]
+  schedule:
+    - cron: "17 5 5 1 *"
+  push:
+    branches: [main]
+    paths:
+      - config/thriving.toml
+      - src/thrive/data/thriving.py
+      - .github/workflows/thriving.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: thriving
+  cancel-in-progress: false
+
+jobs:
+  run:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/checkout@v4
+        with:
+          repository: uomoathens/egsupf-data
+          token: ${{ secrets.EGSUPF_DATA_TOKEN }}
+          path: store
+      - name: Use the private results
+        run: |
+          mkdir -p store/thrive
+          rm -rf results
+          ln -s store/thrive results
+      - name: Wait for the Phase B cells
+        id: ready
+        run: |
+          if [ -f store/thrive/phase-b/cells.gpkg ]; then echo "go=yes" >> "$GITHUB_OUTPUT"; else echo "the Phase B cells are not there yet; this run will start again when phase-b finishes"; echo "go=no" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-python@v5
+        if: steps.ready.outputs.go == 'yes'
+        with:
+          python-version: "3.12"
+      - if: steps.ready.outputs.go == 'yes'
+        run: python -m pip install --upgrade pip
+      - if: steps.ready.outputs.go == 'yes'
+        run: pip install -e ".[sat]"
+      - name: Run Thriving
+        if: steps.ready.outputs.go == 'yes'
+        id: phase
+        run: |
+          mkdir -p results/thriving
+          set +e
+          timeout --signal=INT --kill-after=2m 310m thrive thriving --config config/thriving.toml --out results/thriving > results/thriving/last-run.log 2>&1
+          code=$?
+          set -e
+          grep -iE "error|traceback|exception" results/thriving/last-run.log | tail -n 40 || true
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+      - name: Commit results and the run log
+        if: always() && steps.ready.outputs.go == 'yes'
+        run: |
+          rm -rf "$RUNNER_TEMP/out"
+          cp -rL results/thriving "$RUNNER_TEMP/out"
+          cd store
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3 4 5; do
+            git fetch --depth 1 origin main
+            git reset --hard origin/main
+            rm -rf thrive/thriving
+            mkdir -p thrive
+            cp -r "$RUNNER_TEMP/out" thrive/thriving
+            git add -A thrive/thriving
+            if git diff --cached --quiet; then
+              echo "No change in results"
+              exit 0
+            fi
+            git commit --allow-empty-message -m ""
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            sleep $((attempt * 15))
+          done
+          echo "Could not push the results after 5 attempts"
+          exit 1
+      - name: Fail if Thriving failed
+        if: steps.ready.outputs.go == 'yes' && steps.phase.outputs.code != '0'
+        run: exit 1

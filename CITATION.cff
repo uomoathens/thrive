@@ -1,0 +1,44 @@
+cff-version: 1.2.0
+message: "Copyright (c) 2026 Dimitrios Sargiotis. All rights reserved. If you refer to this software, please cite it and the book it builds on, as below."
+title: "THRIVE: Trustworthy Hazard-to-Recovery Intelligence for Vulnerability-aware Equity"
+type: software
+authors:
+  - family-names: Sargiotis
+    given-names: Dimitrios
+    affiliation: "National Technical University of Athens"
+    orcid: "https://orcid.org/0009-0006-3644-4561"
+version: 0.9.0
+date-released: 2026-12-05
+repository-code: "https://github.com/uomoathens/thrive"
+keywords:
+  - just resilience
+  - climate adaptation
+  - algorithmic fairness
+  - counterfactual fairness
+  - reinforcement learning
+  - federated learning
+  - disaster recovery
+  - nighttime lights
+preferred-citation:
+  type: book
+  title: "AI for Resilient Cities: Predicting, Protecting, and Thriving in a Changing Climate"
+  authors:
+    - family-names: Sargiotis
+      given-names: Dimitrios
+      affiliation: "National Technical University of Athens"
+      orcid: "https://orcid.org/0009-0006-3644-4561"
+  publisher:
+    name: "Springer"
+    city: "Cham"
+  year: 2027
+  isbn: "978-3-032-36416-6"
+  url: "https://link.springer.com/book/9783032364166"
+references:
+  - type: software
+    title: "Who Gets Help First? A counterfactual audit of large language model decisions in flood response"
+    authors:
+      - family-names: Sargiotis
+        given-names: Dimitrios
+    version: 1.1.0
+    doi: 10.5281/zenodo.24862830
+    repository-code: "https://github.com/uomoathens/who-gets-help-first"

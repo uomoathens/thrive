@@ -1,0 +1,51 @@
+[effis]
+url = "https://forest-fire.emergency.copernicus.eu/downloads/data.request.form/effis_layer.zip"
+licence = "https://forest-fire.emergency.copernicus.eu/about-effis/data-license"
+date_fields = ["FIREDATE", "firedate", "FIRE_DATE", "INITIALDATE", "initialdate"]
+id_fields = ["id", "ID", "FIRE_ID", "fire_id", "OBJECTID"]
+first_year = 2016
+max_unparsed_share = 0.01
+
+[grid]
+name = "Eurostat census grid 2021, version 2.2 (22 January 2025)"
+url = "https://gisco-services.ec.europa.eu/census/2021/Eurostat_Census-GRID_2021_V2.2.zip"
+population = ["T", "TOT_P_2021", "TOT_P"]
+older = ["Y_GE65"]
+older_required = true
+cell_size_m = 1000
+
+[municipalities]
+name = "ELSTAT, boundaries of the Kallikratis municipalities for the 2021 Census, the identical copy kept in the EGSUPF repository"
+url = "https://raw.githubusercontent.com/uomoathens/egsupf/main/data/reference/DHMOI_2021.zip"
+sha256 = "b16817eb6f1a2c2527a598c3d7e6c0a16a4bc017f756d64ceedcb963d96d1174"
+code = "CODE"
+name_field = "NAME_GR"
+expected = 333
+
+[regions]
+url = "https://gisco-services.ec.europa.eu/distribution/v2/nuts/geojson/NUTS_RG_01M_2021_4326_LEVL_3.geojson"
+country = "EL"
+
+[analysis]
+crs = 3035
+top_events = 20
+
+[validation]
+population = 10482487
+population_tolerance = 0.02
+hectares_tolerance = 0.05
+
+[[validation.burnt]]
+region_id = "EL511"
+year = 2023
+hectares = 94578
+
+[[validation.burnt]]
+region_id = "EL642"
+year = 2021
+hectares = 52668
+
+[[validation.burnt]]
+region_id = "EL421"
+year = 2023
+hectares = 18687

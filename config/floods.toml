@@ -1,0 +1,37 @@
+[hazard]
+name = "JRC, Copernicus EMS (EFAS), River flood hazard maps for Europe and the Mediterranean Basin region, version 3"
+base_url = "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-EFAS/flood_hazard/"
+depth_file = "Europe_RP{rp}_filled_depth.tif"
+permanent_file = "Europe_permanent_water_bodies.tif"
+spurious_file = "Europe_spurious_depth_areas.tif"
+changelog = "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-EFAS/flood_hazard/CHANGELOG.txt"
+doi = "https://doi.org/10.2905/1D128B6C-A4EE-4858-9E34-6210707F3C81"
+licence = "Open Data Commons Open Database License v1.0"
+return_periods = [10, 100, 500]
+main_return_period = 100
+
+[grid]
+name = "Eurostat census grid 2021, version 2.2 (22 January 2025)"
+url = "https://gisco-services.ec.europa.eu/census/2021/Eurostat_Census-GRID_2021_V2.2.zip"
+population = ["T", "TOT_P_2021", "TOT_P"]
+older = ["Y_GE65"]
+older_required = true
+cell_size_m = 1000
+
+[municipalities]
+name = "ELSTAT, boundaries of the Kallikratis municipalities for the 2021 Census, the identical copy kept in the EGSUPF repository"
+url = "https://raw.githubusercontent.com/uomoathens/egsupf/main/data/reference/DHMOI_2021.zip"
+sha256 = "b16817eb6f1a2c2527a598c3d7e6c0a16a4bc017f756d64ceedcb963d96d1174"
+code = "CODE"
+name_field = "NAME_GR"
+expected = 333
+
+[analysis]
+crs = 3035
+deep_m = 1.0
+
+[validation]
+population = 10482487
+population_tolerance = 0.02
+area_tolerance = 0.02
+monotonic_tolerance = 0.01
