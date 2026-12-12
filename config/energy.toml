@@ -82,6 +82,13 @@ url = "https://www.dapeep.gr/wp-content/uploads/2026/05/34_ANNUAL_2025_min_DELTI
 month = "2025-12"
 min_coverage = 0.85
 
+[[external]]
+tech = "wind"
+name = "ΕΛΕΤΑΕΝ, Στατιστική της Αιολικής Ενέργειας στην Ελλάδα 2025, ισχύς συνδεδεμένη στο δίκτυο στο τέλος του 2025"
+url = "https://eletaen.gr/wp-content/uploads/2026/01/2026-01-21-dt-eletaen-statistics-2025.pdf"
+mw = 5695
+tolerance = 0.03
+
 [admin]
 name = "ELSTAT, permanent population by settlement 2021, the identical copy kept in the EGSUPF repository"
 url = "https://raw.githubusercontent.com/uomoathens/egsupf/main/data/reference/MON_PLI_DHM_OIKISN_2021.xlsx"

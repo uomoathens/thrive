@@ -103,6 +103,7 @@ def setup(tmp_path: Path, wind_station_mw: float = 6.0):
     cfg = cfg.replace("expected = 333", "expected = 2")
     for h in ("b16817eb6f1a2c2527a598c3d7e6c0a16a4bc017f756d64ceedcb963d96d1174", "7bca25fef57294a7b9a75531658d530187622e03e084460082de3d6be79d5534"):
         cfg = cfg.replace(f'sha256 = "{h}"\n', "")
+    cfg = cfg.replace("mw = 5695", "mw = 6")
     cfg = cfg.replace("reference_mw = 5016", "reference_mw = 6").replace("reference_mw = 7545", "reference_mw = 11").replace("reference_mw = 296", "reference_mw = 1")
     cp = tmp_path / "energy.toml"
     cp.write_text(cfg, encoding="utf-8")
@@ -142,4 +143,11 @@ def test_run_counts_operating_capacity_in_each_zone_and_states_only_covered_tech
 def test_run_stops_when_turbines_and_wind_farms_disagree(tmp_path):
     cp, kw = setup(tmp_path, wind_station_mw=8.0)
     with pytest.raises(ValueError, match="turbines"):
+        run(cp, tmp_path / "out", **kw)
+
+
+def test_run_stops_when_wind_disagrees_with_the_external_statistic(tmp_path):
+    cp, kw = setup(tmp_path)
+    cp.write_text(cp.read_text(encoding="utf-8").replace("mw = 6\n", "mw = 9\n"), encoding="utf-8")
+    with pytest.raises(ValueError, match="ΕΛΕΤΑΕΝ"):
         run(cp, tmp_path / "out", **kw)

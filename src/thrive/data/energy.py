@@ -293,6 +293,10 @@ def run(config_path: Path, out_dir: Path, fetcher: Fetcher = fetch, flood_paths:
     if wind_station_mw > 0:
         rel = abs(tech_mw["wind"] - wind_station_mw) / wind_station_mw
         result_checks.append({"check": "Operating wind turbines against operating wind farms in the geoportal (MW)", "thrive": tech_mw["wind"], "reference": wind_station_mw, "difference_rel": rel, "tolerance": wtol, "passed": bool(rel <= wtol)})
+    for ex in cfg.get("external", []):
+        ref_mw = float(ex["mw"])
+        rel = abs(tech_mw[ex["tech"]] - ref_mw) / ref_mw
+        result_checks.append({"check": f"{ex['tech']} against {ex['name']} (MW)", "thrive": tech_mw[ex["tech"]], "reference": ref_mw, "difference_rel": rel, "tolerance": float(ex["tolerance"]), "passed": bool(rel <= float(ex["tolerance"]))})
     total_mw = float(pts["mw"].sum())
     out_mw = float(pts.loc[pts["mid"] < 0, "mw"].sum())
     share = out_mw / total_mw if total_mw else 0.0
@@ -348,6 +352,7 @@ def run(config_path: Path, out_dir: Path, fetcher: Fetcher = fetch, flood_paths:
     sources = {
         "raaey": {"name": ra["name"], "url": ra["wfs"], "layers": {ly: {"url": wfs_url(ra, ly), **layer_info[ly]} for ly in layers}},
         "reference": {"name": ref["name"], "url": ref["url"]},
+        "external": [{"name": ex["name"], "url": ex["url"]} for ex in cfg.get("external", [])],
         "flood": {"name": fc["name"], "url": fc["base_url"], "doi": fc.get("doi"), "licence": fc.get("licence"), "sha256": {k: digests[k] for k in (f"rp{rp}", "permanent", "spurious")}},
         "effis": {"name": ef["name"], "url": ef["url"], "licence": ef.get("licence"), "sha256": digests["effis"]},
         "municipalities": {"name": mc["name"], "url": mc["url"], "sha256": digests["munis"]},
@@ -364,6 +369,7 @@ def run(config_path: Path, out_dir: Path, fetcher: Fetcher = fetch, flood_paths:
         "Μέτρηση έκθεσης, όχι εκτίμηση ζημιάς.",
         "Σταθμοί με άδεια λειτουργίας στον Γεωπληροφοριακό Χάρτη της ΡΑΑΕΥ. Οι θερμικοί σταθμοί και τα μεγάλα υδροηλεκτρικά δεν περιλαμβάνονται στον χάρτη και δεν μετρώνται εδώ.",
         f"Μια τεχνολογία δηλώνεται μόνο όταν η ισχύς της στον χάρτη φτάνει τουλάχιστον το {min_cov:.0%} της ισχύος που δίνει ο ΔΑΠΕΕΠ για όλη τη χώρα ({ref['month']}). Οι υπόλοιπες εμφανίζονται στο φύλλο «Μερική κάλυψη» και αφορούν μόνο τους αδειοδοτημένους σταθμούς.",
+        *[f"Κάλυψη πάνω από 100% σημαίνει ότι ο χάρτης έχει περισσότερη ισχύ από όση καταγράφει ο ΔΑΠΕΕΠ. Για {ex['tech']} η ισχύς συγκρίνεται και με: {ex['name']} ({float(ex['mw']):,.0f} MW, όριο διαφοράς {float(ex['tolerance']):.0%})." for ex in cfg.get("external", [])],
         "Τα αιολικά τοποθετούνται με τις ανεμογεννήτριές τους· οι άλλοι σταθμοί με τον χώρο τους, με την ισχύ μοιρασμένη ομοιόμορφα.",
         f"Πλημμύρα: ζώνη {rp} ετών του JRC (EFAS, έκδοση 3), χωρίς τα μόνιμα νερά· βάθος {deep_m:g} m και άνω εκτός των περιοχών που το JRC σημειώνει ως αναξιόπιστες.",
         f"Πυρκαγιές: καμένες εκτάσεις EFFIS από το {first_fire}, και απόσταση έως {near_m:g} m από αυτές.",
@@ -379,5 +385,5 @@ def run(config_path: Path, out_dir: Path, fetcher: Fetcher = fetch, flood_paths:
         cov.to_excel(xw, sheet_name="Έλεγχος ΔΑΠΕΕΠ", index=False)
         pd.DataFrame(result_checks).rename(columns={"check": "Έλεγχος", "thrive": "THRIVE", "reference": "Αναφορά", "difference_rel": "Σχετική διαφορά", "tolerance": "Όριο", "passed": "Πέρασε"}).to_excel(xw, sheet_name="Έλεγχοι", index=False)
         notes.to_excel(xw, sheet_name="Σημειώσεις", index=False)
-        pd.DataFrame([{"Πηγή": v["name"], "Διεύθυνση": v["url"]} for v in sources.values() if isinstance(v, dict)]).to_excel(xw, sheet_name="Πηγές", index=False)
+        pd.DataFrame([{"Πηγή": v["name"], "Διεύθυνση": v["url"]} for v in sources.values() if isinstance(v, dict)] + [{"Πηγή": ex["name"], "Διεύθυνση": ex["url"]} for ex in cfg.get("external", [])]).to_excel(xw, sheet_name="Πηγές", index=False)
     return summary
