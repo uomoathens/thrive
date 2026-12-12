@@ -74,7 +74,7 @@ def raster(path: Path, data: np.ndarray, x0: float, y1: float, res: float, dtype
         dst.write(data.astype(dtype), 1)
 
 
-def tmax_file(path: Path, year: int):
+def tmax_file(path: Path, year: int, nan_cols: tuple = ()):
     import rasterio
     from rasterio.transform import from_origin
 
@@ -82,12 +82,14 @@ def tmax_file(path: Path, year: int):
     data = np.full((n, 3, 6), 30.0, dtype="float32")
     s = (date(year, 6, 1) - date(year, 1, 1)).days
     data[s : s + 15, :, :3] = 40.0
+    for c in nan_cols:
+        data[:, :, c] = np.nan
     with rasterio.open(path, "w", driver="GTiff", height=3, width=6, count=n, dtype="float32", crs="EPSG:3035", transform=from_origin(4996000, 2004000, 2000, 2000), nodata=np.nan) as dst:
         dst.write(data)
         dst.update_tags(**{"NETCDF_DIM_time_VALUES": "{" + ",".join(str(i) for i in range(n)) + "}", "time#units": f"days since {year}-01-01"})
 
 
-def setup(tmp_path: Path, strip_rows: int = 30, flood_ha: float = 100.0):
+def setup(tmp_path: Path, strip_rows: int = 30, flood_ha: float = 100.0, nan_cols: tuple = (), max_km: float = 40):
     import geopandas as gpd
     from shapely.geometry import box
 
@@ -125,7 +127,7 @@ def setup(tmp_path: Path, strip_rows: int = 30, flood_ha: float = 100.0):
     years = {}
     for y in range(2019, 2024):
         p = tmp_path / f"tmax_{y}.tif"
-        tmax_file(p, y)
+        tmax_file(p, y, nan_cols)
         years[y] = p
     stat = payload({
         ("EL", "I2300"): 0.1, ("EL61", "I2300"): 0.1,
@@ -137,6 +139,7 @@ def setup(tmp_path: Path, strip_rows: int = 30, flood_ha: float = 100.0):
     cfg = (Path(__file__).resolve().parents[1] / "config" / "crops-national.toml").read_text(encoding="utf-8")
     cfg = cfg.replace("expected = 333", "expected = 2").replace("strip_rows = 512", f"strip_rows = {strip_rows}")
     cfg = cfg.replace('sha256 = "b16817eb6f1a2c2527a598c3d7e6c0a16a4bc017f756d64ceedcb963d96d1174"\n', "").replace('sha256 = "7bca25fef57294a7b9a75531658d530187622e03e084460082de3d6be79d5534"\n', "")
+    cfg = cfg.replace("max_nearest_km = 40", f"max_nearest_km = {max_km}")
     cfg = cfg.replace("flood_ha = 556115", f"flood_ha = {flood_ha}").replace("hectares = 97064.7", "hectares = 100").replace("hectares = 32631.0", "hectares = 100")
     cp = tmp_path / "crops-national.toml"
     cp.write_text(cfg, encoding="utf-8")
@@ -200,3 +203,18 @@ def test_run_stops_when_the_flood_zone_does_not_match_the_flood_study(tmp_path):
         run(cp, tmp_path / "out", **kw)
     checks = json.loads((tmp_path / "out" / "checks.json").read_text(encoding="utf-8"))
     assert any(not c["passed"] and "flood zone" in c["check"] for c in checks)
+
+
+def test_a_square_far_from_any_temperature_pixel_is_left_without_heat_data(tmp_path):
+    cp, kw = setup(tmp_path, nan_cols=(3, 4, 5), max_km=1)
+    s = run(cp, tmp_path / "out", **kw)
+    assert s["no_heat_ha"] == pytest.approx(100.0) and s["no_heat_squares"] == 1
+    assert s["totals"]["cereals"]["hot"] == 0.0 and s["totals"]["cotton"]["hot"] == pytest.approx(100.0)
+    check = next(c for c in s["checks"] if "without heat data" in c["check"])
+    assert check["passed"] and check["thrive"] == 0.0
+
+
+def test_run_stops_when_stated_crop_land_has_no_heat_data(tmp_path):
+    cp, kw = setup(tmp_path, nan_cols=(0, 1, 2), max_km=1)
+    with pytest.raises(ValueError, match="without heat data"):
+        run(cp, tmp_path / "out", **kw)

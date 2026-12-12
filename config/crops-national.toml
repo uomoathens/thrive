@@ -99,6 +99,7 @@ rule_days = 10
 min_years = 5
 min_valid_days_share = 0.95
 max_nearest_km = 40
+max_no_heat_share = 0.001
 
 [analysis]
 crs = 3035

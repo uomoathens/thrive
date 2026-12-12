@@ -304,10 +304,14 @@ def heat_by_cell(cells: np.ndarray, grid: Grid, bounds, cfg: dict, files, year_p
         if year_paths is None:
             local.unlink(missing_ok=True)
         valid = np.isfinite(arr).mean(axis=0) >= float(cfg["min_valid_days_share"])
-        rr, cc, moved, dist = cell_pixels(xs, ys, tr, rcrs, valid, float(cfg["max_nearest_km"]))
+        rr, cc, moved, dist = cell_pixels(xs, ys, tr, rcrs, valid, float("inf"))
+        far = dist > float(cfg["max_nearest_km"]) * 1000
         days, _ = hot_days(arr, rr, cc, [rule_t])
-        per_year[y] = days[rule_t]
-        used.append({"year": y, "url": url, "sha256": digest, "summer_days": int(arr.shape[0]), "squares_moved_to_nearest_pixel": int(len(moved)), "max_distance_km": float(dist.max() / 1000) if len(dist) else 0.0})
+        d = days[rule_t].astype(float)
+        d[far] = np.nan
+        per_year[y] = d
+        near = dist[~far]
+        used.append({"year": y, "url": url, "sha256": digest, "summer_days": int(arr.shape[0]), "squares_moved_to_nearest_pixel": int(len(moved)), "squares_without_heat": int(far.sum()), "max_distance_km": float(near.max() / 1000) if len(near) else 0.0})
     if len(per_year) < int(cfg["min_years"]):
         raise ValueError(f"only {len(per_year)} complete Summers found: " + "; ".join(f"{s['year']}: {s['reason']}" for s in skipped))
     return pd.DataFrame(per_year, index=cells), used, skipped
@@ -563,17 +567,10 @@ def run(config_path: Path, out_dir: Path, fetcher: Fetcher = fetch, tile_paths: 
 
     if rows.empty:
         raise ValueError("no crop pixel of the chosen groups lies in the municipalities")
-    cells = np.sort(rows["cell"].unique())
-    last = datetime.now(timezone.utc).year
-    heat, heat_used, heat_skipped = heat_by_cell(cells, grid, munis.total_bounds, ht, files, year_paths, work, last)
-    heat_years = sorted(heat.columns)
-    rule_t, rule_days = int(ht["rule_threshold"]), float(ht["rule_days"])
-    mean_days = heat.mean(axis=1)
     rows["ha"] = rows["px"] * px_ha
     rows["wet"] = rows["wet_px"] * px_ha
     rows["deep"] = rows["deep_px"] * px_ha
     rows["burnt"] = rows["burnt_px"] * px_ha
-    rows["hot"] = rows["ha"] * (mean_days.reindex(rows["cell"]).to_numpy() >= rule_days)
     keymap = {i: g["key"] for i, g in enumerate(groups)}
     rows["group"] = rows["gid"].map(keymap)
     mi = munis.set_index("mid")
@@ -585,8 +582,6 @@ def run(config_path: Path, out_dir: Path, fetcher: Fetcher = fetch, tile_paths: 
     es = eurostat_check(map_ha, stat, groups, [country] + geos, int(ec["year"]), float(ec["tolerance"]))
     nat = es[es["geo"] == country].set_index("group")
     stated = [g["key"] for g in groups if bool(nat.loc[g["key"], "within"])]
-    if not stated:
-        raise ValueError("no crop group of the map matches the Eurostat area of Greece: " + "; ".join(f"{r.name} ratio {r.ratio}" for r in nat.itertuples()))
 
     for ref in val.get("reference", []):
         cls = set(int(c) for c in ref["classes"])
@@ -597,10 +592,32 @@ def run(config_path: Path, out_dir: Path, fetcher: Fetcher = fetch, tile_paths: 
         gate(f"{grp['name']} in {ref['nuts2']}, against the earlier THRIVE crop count (ha)", v, float(ref["hectares"]), float(val.get("reference_tolerance", 0.02)))
     cap = float(val.get("outside_share_max", 0.02))
     result_checks.append({"check": "Crop pixels outside the ELSTAT boundaries (share)", "thrive": outside_share, "reference": cap, "difference_rel": outside_share, "tolerance": cap, "passed": bool(outside_share <= cap)})
-    (out_dir / "checks.json").write_text(json.dumps(result_checks, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    failed = [c for c in result_checks if not c["passed"]]
-    if failed:
-        raise ValueError("checks failed: " + "; ".join(f"{c['check']}: {c['thrive']:,.2f} against {c['reference']:,.2f}" for c in failed))
+
+    def stop_if_failed():
+        (out_dir / "checks.json").write_text(json.dumps(result_checks, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        failed = [c for c in result_checks if not c["passed"]]
+        if failed:
+            raise ValueError("checks failed: " + "; ".join(f"{c['check']}: {c['thrive']:,.4f} against {c['reference']:,.4f}" for c in failed))
+
+    stop_if_failed()
+    if not stated:
+        raise ValueError("no crop group of the map matches the Eurostat area of Greece: " + "; ".join(f"{r.name} ratio {r.ratio}" for r in nat.itertuples()))
+
+    cells = np.sort(rows["cell"].unique())
+    last = datetime.now(timezone.utc).year
+    heat, heat_used, heat_skipped = heat_by_cell(cells, grid, munis.total_bounds, ht, files, year_paths, work, last)
+    heat_years = sorted(heat.columns)
+    rule_t, rule_days = int(ht["rule_threshold"]), float(ht["rule_days"])
+    mean_days = heat.mean(axis=1, skipna=True)
+    md = mean_days.reindex(rows["cell"]).to_numpy()
+    rows["hot"] = rows["ha"] * (np.nan_to_num(md, nan=-1.0) >= rule_days)
+    no_heat = np.isnan(md)
+    no_heat_ha = float(rows.loc[no_heat, "ha"].sum())
+    st_ha = float(rows.loc[rows["group"].isin(stated), "ha"].sum())
+    no_heat_share = float(rows.loc[no_heat & rows["group"].isin(stated).to_numpy(), "ha"].sum()) / st_ha if st_ha else 0.0
+    cap_h = float(ht.get("max_no_heat_share", 0.001))
+    result_checks.append({"check": f"Stated crop land more than {float(ht['max_nearest_km']):g} km from any valid temperature pixel, left without heat data (share)", "thrive": no_heat_share, "reference": cap_h, "difference_rel": no_heat_share, "tolerance": cap_h, "passed": bool(no_heat_share <= cap_h)})
+    stop_if_failed()
 
     rule = f"τουλάχιστον {rule_days:g} ημέρες στους {rule_t} °C και άνω ανά Καλοκαίρι, μέσος όρος {heat_years[0]} έως {heat_years[-1]}"
     hd = heads(groups, stated, rule, float(fc["deep_m"]), first_fire)
@@ -652,6 +669,8 @@ def run(config_path: Path, out_dir: Path, fetcher: Fetcher = fetch, tile_paths: 
         "season": list(ht["season"]),
         "heat_years": [int(y) for y in heat_years],
         "heat_skipped": heat_skipped,
+        "no_heat_ha": no_heat_ha,
+        "no_heat_squares": int(np.isnan(mean_days.to_numpy()).sum()),
         "eurostat_year": int(ec["year"]),
         "eurostat_tolerance": float(ec["tolerance"]),
         "eurostat_updated": payload.get("updated"),
@@ -696,6 +715,7 @@ def run(config_path: Path, out_dir: Path, fetcher: Fetcher = fetch, tile_paths: 
         f"Πλημμύρα: ζώνη {rp} ετών του JRC (EFAS, έκδοση 3), χωρίς τα μόνιμα νερά· βάθος {float(fc['deep_m']):g} m και άνω εκτός των περιοχών που το JRC σημειώνει ως αναξιόπιστες.",
         f"Πυρκαγιές: καμένες εκτάσεις EFFIS από το {first_fire}· έκταση που κάηκε δύο φορές μετρά μία φορά.",
         f"Καύσωνας: {rule}, στο τετράγωνο 1 km, από τη μέγιστη θερμοκρασία του Ευρωπαϊκού Παρατηρητηρίου Ξηρασίας (Copernicus, JRC MARS, πλέγμα 10 km), όπως στη μελέτη καυσώνων του THRIVE.",
+        f"Τετράγωνα που απέχουν περισσότερο από {float(ht['max_nearest_km']):g} km από έγκυρο εικονοστοιχείο θερμοκρασίας μένουν χωρίς στοιχεία καυσώνα και δεν μετρώνται ως εκτεθειμένα: {int(np.isnan(mean_days.to_numpy()).sum())} τετράγωνα, {no_heat_ha:,.1f} εκτάρια όλων των ομάδων.",
         "Όρια Δήμων: ΕΛΣΤΑΤ, Απογραφή 2021· Περιφερειακές Ενότητες και Περιφέρειες: ΕΛΣΤΑΤ, Μόνιμος πληθυσμός 2021.",
     ]})
     with pd.ExcelWriter(out_dir / "crops-national.xlsx") as xw:
