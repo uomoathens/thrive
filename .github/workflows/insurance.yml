@@ -2,6 +2,9 @@ name: insurance
 
 on:
   workflow_dispatch:
+  workflow_run:
+    workflows: [buildings]
+    types: [completed]
   schedule:
     - cron: "29 5 16 * *"
   push:
@@ -9,7 +12,6 @@ on:
     paths:
       - config/insurance.toml
       - src/thrive/data/insurance.py
-      - .github/workflows/insurance.yml
 
 permissions:
   contents: read
@@ -20,6 +22,7 @@ concurrency:
 
 jobs:
   run:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
