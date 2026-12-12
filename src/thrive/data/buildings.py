@@ -420,7 +420,7 @@ def run(config_path: Path, out_dir: Path, ghs_paths: dict | None = None, flood_p
         "effis": {"name": ef["name"], "url": ef["url"], "licence": ef.get("licence"), "sha256": digests["effis"]},
         "municipalities": {"name": mc["name"], "url": mc["url"], "sha256": digests["munis"]},
         "admin": {"name": ad["name"], "url": ad["url"], "sha256": digests["admin"]},
-        "census": {"name": cs["name"], "url": cs["url"], "sha256": digests["census"]},
+        "census": {"name": cs["name"], "url": cs["url"], "origin": cs.get("origin"), "sha256": digests["census"]},
         "retrieved_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
     }
     reg_md = dr[["region"] + [f"{k}_all" for k in kinds] + ["share_wet", "share_rare", "share_deep", "share_burnt"]].rename(columns={"region": "Region", "res_all": "Residential (m2)", "nres_all": "Other uses (m2)", "tot_all": "All built-up surface (m2)", "share_wet": f"{main}-year zone (%)", "share_rare": f"{rare}-year zone (%)", "share_deep": "Deep water (%)", "share_burnt": "Burnt (%)"})

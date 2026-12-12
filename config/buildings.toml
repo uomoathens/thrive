@@ -57,8 +57,9 @@ burnt_tolerance = 0.01
 outside_share_max = 0.03
 
 [census]
-name = "ELSTAT, Buildings Census 2021, Table 2, buildings by use"
-url = "https://www.statistics.gr/documents/20181/18660884/A1601_SKT01_TB_DC_00_2021_02A_F_GR.xlsx/2024df85-2418-4373-3d2d-b67276b17fe1?t=1756386664874"
+name = "ELSTAT, Buildings Census 2021, Table 2, buildings by use, the identical copy kept in the EGSUPF repository"
+url = "https://raw.githubusercontent.com/uomoathens/egsupf/main/data/reference/A1601_SKT01_TB_DC_00_2021_02A_F_GR.xlsx"
+origin = "https://www.statistics.gr/documents/20181/18660884/A1601_SKT01_TB_DC_00_2021_02A_F_GR.xlsx/2024df85-2418-4373-3d2d-b67276b17fe1?t=1756386664874"
 sha256 = "8e03feb5834172765b7a45d505ccec62c1753ef3e7ebcafe47624886e06c7330"
 total_column = 3
 residential_columns = [5, 21]
