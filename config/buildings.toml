@@ -1,0 +1,66 @@
+[ghs]
+name = "JRC, GHS-BUILT-S R2023A, built-up surface grid, epoch 2020, 100 m, Mollweide"
+total_url = "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_S_GLOBE_R2023A/GHS_BUILT_S_E2020_GLOBE_R2023A_54009_100/V1-0/GHS_BUILT_S_E2020_GLOBE_R2023A_54009_100_V1_0.zip"
+nres_url = "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_BUILT_S_GLOBE_R2023A/GHS_BUILT_S_NRES_E2020_GLOBE_R2023A_54009_100/V1-0/GHS_BUILT_S_NRES_E2020_GLOBE_R2023A_54009_100_V1_0.zip"
+doi = "https://doi.org/10.2905/9F06F36F-4B11-47EC-ABB0-4F8B7B1D72EA"
+licence = "CC BY 4.0"
+epoch = 2020
+cell_m = 100
+sub = 10
+strip_cells = 20
+max_m2_per_cell = 10000
+max_nres_over_total_share = 0.001
+
+[admin]
+name = "ELSTAT, permanent population by settlement 2021, the identical copy kept in the EGSUPF repository"
+url = "https://raw.githubusercontent.com/uomoathens/egsupf/main/data/reference/MON_PLI_DHM_OIKISN_2021.xlsx"
+sha256 = "7bca25fef57294a7b9a75531658d530187622e03e084460082de3d6be79d5534"
+
+[municipalities]
+name = "ELSTAT, boundaries of the Kallikratis municipalities for the 2021 Census, the identical copy kept in the EGSUPF repository"
+url = "https://raw.githubusercontent.com/uomoathens/egsupf/main/data/reference/DHMOI_2021.zip"
+sha256 = "b16817eb6f1a2c2527a598c3d7e6c0a16a4bc017f756d64ceedcb963d96d1174"
+code = "CODE"
+name_field = "NAME_GR"
+expected = 333
+
+[flood]
+name = "JRC, Copernicus EMS (EFAS), River flood hazard maps for Europe and the Mediterranean Basin region, version 3"
+base_url = "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-EFAS/flood_hazard/"
+depth_file = "Europe_RP{rp}_filled_depth.tif"
+permanent_file = "Europe_permanent_water_bodies.tif"
+spurious_file = "Europe_spurious_depth_areas.tif"
+doi = "https://doi.org/10.2905/1D128B6C-A4EE-4858-9E34-6210707F3C81"
+licence = "Open Data Commons Open Database License v1.0"
+main_return_period = 100
+rare_return_period = 500
+deep_m = 1.0
+
+[effis]
+name = "Copernicus EFFIS, burnt areas"
+url = "https://forest-fire.emergency.copernicus.eu/downloads/data.request.form/effis_layer.zip"
+licence = "https://forest-fire.emergency.copernicus.eu/about-effis/data-license"
+date_fields = ["FIREDATE", "firedate", "FIRE_DATE", "INITIALDATE", "initialdate"]
+id_fields = ["id", "ID", "FIRE_ID", "fire_id", "OBJECTID"]
+first_year = 2016
+max_unparsed_share = 0.01
+
+[analysis]
+crs = 3035
+
+[validation]
+area_tolerance = 0.005
+flood_ha_main = 556115
+flood_ha_rare = 600305
+flood_tolerance = 0.01
+burnt_tolerance = 0.01
+outside_share_max = 0.03
+
+[census]
+name = "ELSTAT, Buildings Census 2021, Table 2, buildings by use"
+url = "https://www.statistics.gr/documents/20181/18660884/A1601_SKT01_TB_DC_00_2021_02A_F_GR.xlsx/2024df85-2418-4373-3d2d-b67276b17fe1?t=1756386664874"
+sha256 = "8e03feb5834172765b7a45d505ccec62c1753ef3e7ebcafe47624886e06c7330"
+total_column = 3
+residential_columns = [5, 21]
+first_row = 8
+min_spearman = 0.8

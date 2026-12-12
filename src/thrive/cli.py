@@ -93,6 +93,9 @@ def main(argv: list[str] | None = None) -> int:
     pn = sub.add_parser("crops-national", help="hectares of each crop in the flood, fire and heat zones of every municipality of Greece, stated only where the crop map matches Eurostat")
     pn.add_argument("--config", default="config/crops-national.toml")
     pn.add_argument("--out", default="results/crops-national")
+    pu = sub.add_parser("buildings", help="square metres of built-up surface in the flood and fire zones of every municipality of Greece, checked against the ELSTAT Buildings Census 2021")
+    pu.add_argument("--config", default="config/buildings.toml")
+    pu.add_argument("--out", default="results/buildings")
     pk = sub.add_parser("crops-check", help="placebo and unseen-Summer checks of the crops heat estimates")
     pk.add_argument("--config", default="config/crops-check.toml")
     pk.add_argument("--out", default="results/crops-check")
@@ -180,6 +183,13 @@ def main(argv: list[str] | None = None) -> int:
 
         summary = run_n(Path(args.config), Path(args.out))
         print(f"Crops national done: stated {', '.join(summary['stated'])}, {summary['tiles']} crop map tiles, Summers {summary['heat_years'][0]} to {summary['heat_years'][-1]}")
+    elif args.command == "buildings":
+        from pathlib import Path
+
+        from thrive.data.buildings import run as run_u
+
+        summary = run_u(Path(args.config), Path(args.out))
+        print(f"Buildings done: {summary['totals']['tot_all']:,.0f} m2 of built-up surface, split stated {summary['split_stated']}")
     elif args.command == "crops-check":
         from pathlib import Path
 
