@@ -1,0 +1,125 @@
+[cropmap]
+name = "JRC, EU crop map 2022 (EUCROPMAP), 10 m, EPSG:3035 tiles"
+base = "https://jeodpp.jrc.ec.europa.eu/ftp/public/JRC-OpenData/EUCROPMAP/2022/tiles/EU27/"
+prefix = "EU27_Final_Filtered_Map_Masked_Map1_EPSG3035-"
+header_workers = 8
+pixel_m = 10
+strip_rows = 512
+min_coverage = 0.9995
+
+[[group]]
+key = "cereals"
+name = "Σιτάρι και κριθάρι"
+classes = [211, 212, 213]
+eurostat_plus = ["C1110", "C1120", "C1300"]
+eurostat_minus = []
+
+[[group]]
+key = "maize"
+name = "Καλαμπόκι"
+classes = [216]
+eurostat_plus = ["C1500", "G3000"]
+eurostat_minus = []
+
+[[group]]
+key = "cotton"
+name = "Βαμβάκι (κλάση βιομηχανικών φυτών)"
+classes = [230]
+eurostat_plus = ["I2300"]
+eurostat_minus = []
+
+[[group]]
+key = "sunflower"
+name = "Ηλίανθος"
+classes = [231]
+eurostat_plus = ["I1120"]
+eurostat_minus = []
+
+[[group]]
+key = "fodder"
+name = "Κτηνοτροφικά φυτά"
+classes = [250]
+eurostat_plus = ["G0000"]
+eurostat_minus = ["G3000"]
+
+[eurostat]
+name = "Eurostat, apro_cpshr, crop production in EU standard humidity by NUTS 2 region"
+api = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/apro_cpshr"
+strucpro = "AR_THS_HA"
+year = 2022
+tolerance = 0.35
+
+[nuts2]
+name = "Eurostat GISCO NUTS 2021, level 2"
+url = "https://gisco-services.ec.europa.eu/distribution/v2/nuts/geojson/NUTS_RG_01M_2021_4326_LEVL_2.geojson"
+country = "EL"
+
+[admin]
+name = "ELSTAT, permanent population by settlement 2021, the identical copy kept in the EGSUPF repository"
+url = "https://raw.githubusercontent.com/uomoathens/egsupf/main/data/reference/MON_PLI_DHM_OIKISN_2021.xlsx"
+sha256 = "7bca25fef57294a7b9a75531658d530187622e03e084460082de3d6be79d5534"
+
+[municipalities]
+name = "ELSTAT, boundaries of the Kallikratis municipalities for the 2021 Census, the identical copy kept in the EGSUPF repository"
+url = "https://raw.githubusercontent.com/uomoathens/egsupf/main/data/reference/DHMOI_2021.zip"
+sha256 = "b16817eb6f1a2c2527a598c3d7e6c0a16a4bc017f756d64ceedcb963d96d1174"
+code = "CODE"
+name_field = "NAME_GR"
+expected = 333
+
+[flood]
+name = "JRC, Copernicus EMS (EFAS), River flood hazard maps for Europe and the Mediterranean Basin region, version 3"
+base_url = "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-EFAS/flood_hazard/"
+depth_file = "Europe_RP{rp}_filled_depth.tif"
+permanent_file = "Europe_permanent_water_bodies.tif"
+spurious_file = "Europe_spurious_depth_areas.tif"
+doi = "https://doi.org/10.2905/1D128B6C-A4EE-4858-9E34-6210707F3C81"
+licence = "Open Data Commons Open Database License v1.0"
+return_period = 100
+deep_m = 1.0
+
+[effis]
+name = "Copernicus EFFIS, burnt areas"
+url = "https://forest-fire.emergency.copernicus.eu/downloads/data.request.form/effis_layer.zip"
+licence = "https://forest-fire.emergency.copernicus.eu/about-effis/data-license"
+date_fields = ["FIREDATE", "firedate", "FIRE_DATE", "INITIALDATE", "initialdate"]
+id_fields = ["id", "ID", "FIRE_ID", "fire_id", "OBJECTID"]
+first_year = 2016
+max_unparsed_share = 0.01
+
+[heat]
+name = "Copernicus European Drought Observatory, JRC MARS daily maximum temperature"
+base = "https://drought.emergency.copernicus.eu/data/Drought_Observatories_datasets/"
+tmax_dir = "EDO_JRC_MARS_Daily_Maximum_Temperature"
+max_depth = 3
+season = ["06-01", "09-30"]
+first_year = 2016
+rule_threshold = 37
+rule_days = 10
+min_years = 5
+min_valid_days_share = 0.95
+max_nearest_km = 40
+
+[analysis]
+crs = 3035
+cell_m = 1000
+
+[validation]
+area_tolerance = 0.005
+flood_ha = 556115
+flood_tolerance = 0.01
+burnt_tolerance = 0.01
+outside_share_max = 0.02
+reference_tolerance = 0.02
+
+[[validation.reference]]
+nuts2 = "EL61"
+group = "cotton"
+classes = [230]
+hectares = 97064.7
+
+[[validation.reference]]
+nuts2 = "EL61"
+group = "maize"
+classes = [216]
+hectares = 32631.0

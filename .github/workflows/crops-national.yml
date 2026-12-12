@@ -1,0 +1,85 @@
+name: crops-national
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 3 13 * *"
+  push:
+    branches: [main]
+    paths:
+      - config/crops-national.toml
+      - src/thrive/data/crops_national.py
+      - .github/workflows/crops-national.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: crops-national
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: uomoathens/egsupf-data
+          token: ${{ secrets.EGSUPF_DATA_TOKEN }}
+          path: store
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --upgrade pip
+      - run: pip install -e ".[crops,fire]"
+      - name: Crops in the flood, fire and heat zones of every municipality of Greece
+        id: run
+        run: |
+          mkdir -p "$RUNNER_TEMP/crops-national"
+          set +e
+          timeout --signal=INT --kill-after=2m 165m thrive crops-national --config config/crops-national.toml --out "$RUNNER_TEMP/crops-national" > "$RUNNER_TEMP/crops-national.log" 2>&1
+          code=$?
+          set -e
+          grep -iE "error|traceback|exception|crops national done" "$RUNNER_TEMP/crops-national.log" | tail -n 40 || true
+          cp "$RUNNER_TEMP/crops-national.log" "$RUNNER_TEMP/crops-national/last-run.log"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+      - name: Keep the results in the private store
+        if: always()
+        env:
+          CODE: ${{ steps.run.outputs.code }}
+        run: |
+          cd store
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3 4 5; do
+            git fetch --depth 1 origin main
+            git reset --hard origin/main
+            mkdir -p thrive/crops-national
+            if [ "$CODE" = "0" ]; then
+              rm -rf thrive/crops-national
+              cp -r "$RUNNER_TEMP/crops-national" thrive/crops-national
+            else
+              for f in last-run.log preflight.json checks.json; do
+                if [ -f "$RUNNER_TEMP/crops-national/$f" ]; then
+                  cp "$RUNNER_TEMP/crops-national/$f" "thrive/crops-national/failed-$f"
+                fi
+              done
+            fi
+            git add -A thrive/crops-national
+            if git diff --cached --quiet; then
+              echo "No change in results"
+              exit 0
+            fi
+            git commit --allow-empty-message -m ""
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            sleep $((attempt * 15))
+          done
+          echo "Could not push the results after 5 attempts"
+          exit 1
+      - name: Fail if the run failed
+        if: steps.run.outputs.code != '0'
+        run: exit 1
