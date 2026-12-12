@@ -89,7 +89,7 @@ def tmax_file(path: Path, year: int, nan_cols: tuple = ()):
         dst.update_tags(**{"NETCDF_DIM_time_VALUES": "{" + ",".join(str(i) for i in range(n)) + "}", "time#units": f"days since {year}-01-01"})
 
 
-def setup(tmp_path: Path, strip_rows: int = 30, flood_ha: float = 100.0, nan_cols: tuple = (), max_km: float = 40):
+def setup(tmp_path: Path, strip_rows: int = 30, flood_ha: float = 100.0, nan_cols: tuple = (), max_km: float = 40, el61_maize: float = 0.05):
     import geopandas as gpd
     from shapely.geometry import box
 
@@ -131,7 +131,7 @@ def setup(tmp_path: Path, strip_rows: int = 30, flood_ha: float = 100.0, nan_col
         years[y] = p
     stat = payload({
         ("EL", "I2300"): 0.1, ("EL61", "I2300"): 0.1,
-        ("EL", "C1500"): 0.05, ("EL61", "C1500"): 0.05, ("EL", "G3000"): 0.05, ("EL61", "G3000"): 0.05,
+        ("EL", "C1500"): 0.05, ("EL61", "C1500"): el61_maize, ("EL", "G3000"): 0.05, ("EL61", "G3000"): 0.05,
         ("EL", "C1110"): 0.02, ("EL", "C1120"): 0.02, ("EL", "C1300"): 0.01,
         ("EL", "I1120"): 0.1,
     }, ["EL", "EL61"])
@@ -218,3 +218,21 @@ def test_run_stops_when_stated_crop_land_has_no_heat_data(tmp_path):
     cp, kw = setup(tmp_path, nan_cols=(0, 1, 2), max_km=1)
     with pytest.raises(ValueError, match="without heat data"):
         run(cp, tmp_path / "out", **kw)
+
+
+def test_a_crop_that_fails_the_regional_eurostat_check_is_left_empty_there(tmp_path):
+    cp, kw = setup(tmp_path, el61_maize=0.25)
+    out = tmp_path / "out"
+    s = run(cp, out, **kw)
+    assert s["stated"] == ["maize", "cotton"]
+    assert s["verified_regions"] == {"maize": [], "cotton": ["EL61"]}
+    assert s["verified_share"]["maize"] == 0.0 and s["verified_share"]["cotton"] == 1.0
+    assert s["totals"]["maize"]["ha"] == 0.0 and s["map_totals"]["maize"]["ha"] == pytest.approx(100.0)
+    teaser = json.loads((out / "teaser.json").read_text(encoding="utf-8"))
+    assert teaser["m"]["0001"][:5] == [None] * 5 and teaser["m"]["0001"][5:] == [100, 100, 50, 0, 100]
+    book = pd.read_excel(out / "crops-national.xlsx", sheet_name=None)
+    dm = book["Δήμοι"].set_index("Κωδικός Δήμου (ΕΛΣΤΑΤ)")
+    assert pd.isna(dm.loc[1, "Καλαμπόκι, εκτάρια"]) and dm.loc[1, "Όλες οι επαληθευμένες καλλιέργειες, εκτάρια"] == pytest.approx(100.0)
+    un = book["Χωρίς επαλήθευση"]
+    row = un[un["Καλλιέργεια"] == "Καλαμπόκι"].iloc[0]
+    assert row["Λόγος"] == "Περιφερειακός έλεγχος Eurostat" and row["Εκτάρια"] == pytest.approx(100.0)

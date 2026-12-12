@@ -394,6 +394,8 @@ def report(s: dict, check: pd.DataFrame, regions: pd.DataFrame) -> str:
         "",
         f"A crop group is stated only when its area in the map for all of Greece is within ±{int(s['eurostat_tolerance'] * 100)}% of the Eurostat area of {s['eurostat_year']}. Stated: {', '.join(g['name'] for g in stated) or 'none'}.",
         "",
+        f"A stated group is given in a region, and in its municipalities and regional units, only where the map is also within ±{int(s['eurostat_tolerance'] * 100)}% of Eurostat in that region; elsewhere the cells are left empty. Share of the map area of Greece in verified regions: " + "; ".join(f"{g['name']} {100 * s['verified_share'][g['key']]:.0f}%" for g in stated) + ".",
+        "",
         "## Crop map against Eurostat, Greece",
         "",
         md(nat),
@@ -582,6 +584,9 @@ def run(config_path: Path, out_dir: Path, fetcher: Fetcher = fetch, tile_paths: 
     es = eurostat_check(map_ha, stat, groups, [country] + geos, int(ec["year"]), float(ec["tolerance"]))
     nat = es[es["geo"] == country].set_index("group")
     stated = [g["key"] for g in groups if bool(nat.loc[g["key"], "within"])]
+    reg_es = es[(es["geo"] != country) & es["group"].isin(stated)]
+    verified = {(r.geo, r.group) for r in reg_es.itertuples() if bool(r.within)}
+    rows["verified"] = [(n, g) in verified for n, g in zip(rows["nuts2"], rows["group"])]
 
     for ref in val.get("reference", []):
         cls = set(int(c) for c in ref["classes"])
@@ -622,7 +627,7 @@ def run(config_path: Path, out_dir: Path, fetcher: Fetcher = fetch, tile_paths: 
     rule = f"τουλάχιστον {rule_days:g} ημέρες στους {rule_t} °C και άνω ανά Καλοκαίρι, μέσος όρος {heat_years[0]} έως {heat_years[-1]}"
     hd = heads(groups, stated, rule, float(fc["deep_m"]), first_fire)
     cols = ordered(stated)
-    st_rows = rows[rows["group"].isin(stated)]
+    st_rows = rows[rows["group"].isin(stated) & rows["verified"]]
     dm = summarise(st_rows, ["code"], groups, stated) if len(st_rows) else pd.DataFrame(columns=cols)
     dm = munis[["code", "name", "unit", "region"]].set_index("code").join(dm, how="left").fillna({c: 0.0 for c in cols})
     dm = dm.sort_values("ha_all", ascending=False).reset_index()
@@ -632,11 +637,21 @@ def run(config_path: Path, out_dir: Path, fetcher: Fetcher = fetch, tile_paths: 
     dr = summarise(st_rows, ["region_code"], groups, stated) if len(st_rows) else pd.DataFrame(columns=cols)
     regs = munis[["region_code", "region", "nuts2"]].drop_duplicates("region_code").set_index("region_code")
     dr = regs.join(dr, how="left").fillna({c: 0.0 for c in cols}).sort_values("ha_all", ascending=False).reset_index()
+    nuts_of_unit = munis.drop_duplicates("unit_code").set_index("unit_code")["nuts2"]
+    dm["nuts2"] = munis.set_index("code")["nuts2"].reindex(dm["code"]).to_numpy()
+    du["nuts2"] = nuts_of_unit.reindex(du["unit_code"]).to_numpy()
+    for frame in (dm, du, dr):
+        for k in stated:
+            off = ~np.array([(n, k) in verified for n in frame["nuts2"]])
+            for m in MEASURES:
+                frame.loc[off, f"{m}_{k}"] = np.nan
+    verified_share = {k: float(st_rows.loc[st_rows["group"] == k, "ha"].sum()) / float(rows.loc[rows["group"] == k, "ha"].sum()) if float(rows.loc[rows["group"] == k, "ha"].sum()) else 0.0 for k in stated}
 
     yearly = []
     for y in heat_years:
         hot_y = heat[y].reindex(rows["cell"]).to_numpy() >= rule_days
         tmp = rows.assign(h=rows["ha"] * hot_y)
+        tmp = tmp[~tmp["group"].isin(stated) | tmp["verified"]]
         for (n2c, grp), v in tmp.groupby(["nuts2", "group"])["h"].sum().items():
             yearly.append({"year": int(y), "nuts2": n2c, "group": grp, "hot_ha": float(v)})
         for grp, v in tmp.groupby("group")["h"].sum().items():
@@ -649,10 +664,12 @@ def run(config_path: Path, out_dir: Path, fetcher: Fetcher = fetch, tile_paths: 
     yr_reg["Ομάδα"] = yr_reg["group"].map(names)
     yr_reg = yr_reg.pivot_table(index=["nuts2", "year"], columns="Ομάδα", values="hot_ha", aggfunc="sum").fillna(0.0).reset_index()
 
-    unstated = [g["key"] for g in groups if g["key"] not in stated]
-    un = rows[rows["group"].isin(unstated)].groupby(["region_code", "group"])[MEASURES].sum().reset_index() if unstated else pd.DataFrame()
+    un_rows = rows[~(rows["group"].isin(stated) & rows["verified"])].copy()
+    un_rows["reason"] = np.where(un_rows["group"].isin(stated), "Περιφερειακός έλεγχος Eurostat", "Εθνικός έλεγχος Eurostat")
+    un = un_rows.groupby(["region_code", "group", "reason"])[MEASURES].sum().reset_index() if len(un_rows) else pd.DataFrame()
 
-    totals_out = {k: {m: float(rows.loc[rows["group"] == k, m].sum()) for m in MEASURES} for k in [g["key"] for g in groups]}
+    totals_out = {k: {m: float((st_rows if k in stated else rows).loc[lambda d: d["group"] == k, m].sum()) for m in MEASURES} for k in [g["key"] for g in groups]}
+    map_totals = {k: {m: float(rows.loc[rows["group"] == k, m].sum()) for m in MEASURES} for k in [g["key"] for g in groups]}
     summary = {
         "generated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "started": started,
@@ -661,6 +678,9 @@ def run(config_path: Path, out_dir: Path, fetcher: Fetcher = fetch, tile_paths: 
         "groups": [{"key": g["key"], "name": g["name"], "classes": [int(c) for c in g["classes"]], "stated": g["key"] in stated, "map_ha": float(nat.loc[g["key"], "map_ha"]), "eurostat_ha": None if pd.isna(nat.loc[g["key"], "eurostat_ha"]) else float(nat.loc[g["key"], "eurostat_ha"]), "ratio": None if pd.isna(nat.loc[g["key"], "ratio"]) else float(nat.loc[g["key"], "ratio"])} for g in groups],
         "stated": stated,
         "totals": totals_out,
+        "map_totals": map_totals,
+        "verified_regions": {k: sorted(n for n, g in verified if g == k) for k in stated},
+        "verified_share": verified_share,
         "flood_rp": rp,
         "deep_m": float(fc["deep_m"]),
         "first_fire_year": first_fire,
@@ -687,7 +707,7 @@ def run(config_path: Path, out_dir: Path, fetcher: Fetcher = fetch, tile_paths: 
         "flood": [rp, float(fc["deep_m"])],
         "fire": first_fire,
         "total": {k: [round(totals_out[k][m]) for m in MEASURES] for k in stated},
-        "m": {r["code"]: [round(float(r[f"{m}_{k}"])) for k in stated for m in MEASURES] for r in dm.to_dict("records")},
+        "m": {r["code"]: [None if pd.isna(r[f"{m}_{k}"]) else round(float(r[f"{m}_{k}"])) for k in stated for m in MEASURES] for r in dm.to_dict("records")},
     }
     sources = {
         "cropmap": {"name": cm["name"], "url": cm["base"], "tiles": tiles_used},
@@ -712,10 +732,12 @@ def run(config_path: Path, out_dir: Path, fetcher: Fetcher = fetch, tile_paths: 
         "Μέτρηση έκθεσης, όχι εκτίμηση ζημιάς.",
         "Καλλιέργειες: Ευρωπαϊκός χάρτης καλλιεργειών 2022 του JRC (EUCROPMAP), εικονοστοιχεία 10 m, ίδιες εκτάσεις για κάθε έτος.",
         f"Δηλώνονται μόνο οι καλλιέργειες των οποίων η έκταση στον χάρτη, για όλη την Ελλάδα, απέχει έως ±{int(float(ec['tolerance']) * 100)}% από την έκταση της Eurostat του {int(ec['year'])}.",
+        f"Επιπλέον, μια καλλιέργεια δίνεται σε μια Περιφέρεια, και στους Δήμους και τις Περιφερειακές Ενότητές της, μόνο όταν και εκεί η έκταση στον χάρτη απέχει έως ±{int(float(ec['tolerance']) * 100)}% από την έκταση της Eurostat. Όπου δεν ισχύει αυτό, τα κελιά μένουν κενά και η έκταση εμφανίζεται στο φύλλο «Χωρίς επαλήθευση». Τα σύνολα αφορούν μόνο τις επαληθευμένες Περιφέρειες.",
+        *[f"{names[k]}: οι επαληθευμένες Περιφέρειες καλύπτουν το {100 * verified_share[k]:.0f}% της έκτασης του χάρτη για όλη την Ελλάδα." for k in stated],
         f"Πλημμύρα: ζώνη {rp} ετών του JRC (EFAS, έκδοση 3), χωρίς τα μόνιμα νερά· βάθος {float(fc['deep_m']):g} m και άνω εκτός των περιοχών που το JRC σημειώνει ως αναξιόπιστες.",
         f"Πυρκαγιές: καμένες εκτάσεις EFFIS από το {first_fire}· έκταση που κάηκε δύο φορές μετρά μία φορά.",
         f"Καύσωνας: {rule}, στο τετράγωνο 1 km, από τη μέγιστη θερμοκρασία του Ευρωπαϊκού Παρατηρητηρίου Ξηρασίας (Copernicus, JRC MARS, πλέγμα 10 km), όπως στη μελέτη καυσώνων του THRIVE.",
-        f"Τετράγωνα που απέχουν περισσότερο από {float(ht['max_nearest_km']):g} km από έγκυρο εικονοστοιχείο θερμοκρασίας μένουν χωρίς στοιχεία καυσώνα και δεν μετρώνται ως εκτεθειμένα: {int(np.isnan(mean_days.to_numpy()).sum())} τετράγωνα, {no_heat_ha:,.1f} εκτάρια όλων των ομάδων.",
+        f"Τετράγωνα που απέχουν περισσότερο από {float(ht['max_nearest_km']):g} km από έγκυρο εικονοστοιχείο θερμοκρασίας μένουν χωρίς στοιχεία καυσώνα και δεν μετρώνται ως εκτεθειμένα. Πλήθος τετραγώνων: {int(np.isnan(mean_days.to_numpy()).sum())}, με {no_heat_ha:,.1f} εκτάρια όλων των ομάδων.",
         "Όρια Δήμων: ΕΛΣΤΑΤ, Απογραφή 2021· Περιφερειακές Ενότητες και Περιφέρειες: ΕΛΣΤΑΤ, Μόνιμος πληθυσμός 2021.",
     ]})
     with pd.ExcelWriter(out_dir / "crops-national.xlsx") as xw:
@@ -726,7 +748,7 @@ def run(config_path: Path, out_dir: Path, fetcher: Fetcher = fetch, tile_paths: 
         yr_reg.rename(columns={"nuts2": "NUTS 2", "year": "Έτος"}).to_excel(xw, sheet_name="Καύσωνας ανά Περιφέρεια", index=False)
         es_out.to_excel(xw, sheet_name="Έλεγχος Eurostat", index=False)
         if len(un):
-            un.assign(group=un["group"].map(names)).rename(columns={"region_code": base["region_code"], "group": "Καλλιέργεια", "ha": "Εκτάρια", "wet": "Σε ζώνη πλημμύρας (ha)", "deep": f"Σε βάθος {float(fc['deep_m']):g} m και άνω (ha)", "burnt": "Σε καμένες εκτάσεις (ha)", "hot": "Σε περιοχές με καύσωνα (ha)"}).to_excel(xw, sheet_name="Χωρίς επαλήθευση", index=False)
+            un.assign(group=un["group"].map(names)).rename(columns={"region_code": base["region_code"], "group": "Καλλιέργεια", "reason": "Λόγος", "ha": "Εκτάρια", "wet": "Σε ζώνη πλημμύρας (ha)", "deep": f"Σε βάθος {float(fc['deep_m']):g} m και άνω (ha)", "burnt": "Σε καμένες εκτάσεις (ha)", "hot": "Σε περιοχές με καύσωνα (ha)"}).to_excel(xw, sheet_name="Χωρίς επαλήθευση", index=False)
         pd.DataFrame(result_checks).rename(columns={"check": "Έλεγχος", "thrive": "THRIVE", "reference": "Αναφορά", "difference_rel": "Σχετική διαφορά", "tolerance": "Όριο", "passed": "Πέρασε"}).to_excel(xw, sheet_name="Έλεγχοι", index=False)
         notes.to_excel(xw, sheet_name="Σημειώσεις", index=False)
         pd.DataFrame([{"Πηγή": v["name"], "Διεύθυνση": v["url"]} for v in sources.values() if isinstance(v, dict)]).to_excel(xw, sheet_name="Πηγές", index=False)
