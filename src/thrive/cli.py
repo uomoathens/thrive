@@ -96,6 +96,9 @@ def main(argv: list[str] | None = None) -> int:
     pu = sub.add_parser("buildings", help="square metres of built-up surface in the flood and fire zones of every municipality of Greece, checked against the ELSTAT Buildings Census 2021")
     pu.add_argument("--config", default="config/buildings.toml")
     pu.add_argument("--out", default="results/buildings")
+    pg = sub.add_parser("energy", help="operating power stations of the RAAEY geoportal in the flood and fire zones of every region of Greece, stated only where they cover the DAPEEP capacity")
+    pg.add_argument("--config", default="config/energy.toml")
+    pg.add_argument("--out", default="results/energy")
     pk = sub.add_parser("crops-check", help="placebo and unseen-Summer checks of the crops heat estimates")
     pk.add_argument("--config", default="config/crops-check.toml")
     pk.add_argument("--out", default="results/crops-check")
@@ -190,6 +193,13 @@ def main(argv: list[str] | None = None) -> int:
 
         summary = run_u(Path(args.config), Path(args.out))
         print(f"Buildings done: {summary['totals']['tot_all']:,.0f} m2 of built-up surface, split stated {summary['split_stated']}")
+    elif args.command == "energy":
+        from pathlib import Path
+
+        from thrive.data.energy import run as run_g
+
+        summary = run_g(Path(args.config), Path(args.out))
+        print(f"Energy done: stated {', '.join(summary['stated'])}")
     elif args.command == "crops-check":
         from pathlib import Path
 

@@ -1,0 +1,123 @@
+[raaey]
+name = "ΡΑΑΕΥ, Γεωπληροφοριακός Χάρτης (geo.rae.gr), υπηρεσία WFS"
+wfs = "https://geo.rae.gr/geoserver/ows"
+workspace = "rae_status"
+srs = "EPSG:2100"
+status_field = "katastash_descr"
+operating = "ΑΔΕΙΑ ΛΕΙΤΟΥΡΓΙΑΣ"
+polygon_step_m = 50
+wind_check_layer = "V_SDI_R_AIOLIKA_ALL"
+wind_check_tolerance = 0.01
+
+[[tech]]
+key = "wind"
+name = "Αιολικά"
+reference_mw = 5016
+
+[[tech.layer]]
+layer = "V_SDI_R_ANEMOGENNHTRIES_GEO"
+power = "power_anemogennhtrias"
+station = "aa"
+
+[[tech]]
+key = "pv"
+name = "Φωτοβολταϊκά"
+reference_mw = 7545
+
+[[tech.layer]]
+layer = "V_SDI_R_PHOTOVOLTAICS_ALL"
+power = "power_mw"
+station = "aa"
+
+[[tech.layer]]
+layer = "v_sdi_r_ape_storage_all"
+power = "power_mw"
+station = "aa"
+only_field = "texnologia_ape"
+only_value = "ΦΩΤΟΒΟΛΤΑΪΚΑ"
+
+[[tech]]
+key = "small_hydro"
+name = "Μικρά υδροηλεκτρικά"
+reference_mw = 296
+
+[[tech.layer]]
+layer = "V_HYDRO_GROUPED_ALL"
+power = "power_mw"
+station = "aa"
+
+[[tech]]
+key = "biomass"
+name = "Βιομάζα και βιοαέριο"
+reference_mw = 137
+
+[[tech.layer]]
+layer = "V_SDI_R_BIOMAZA_ALL"
+power = "power_mw"
+station = "aa"
+
+[[tech]]
+key = "chp"
+name = "ΣΗΘΥΑ"
+reference_mw = 167
+
+[[tech.layer]]
+layer = "V_SDI_R_SITHYA_ALL"
+power = "power_mw"
+station = "aa"
+
+[[tech]]
+key = "hybrid"
+name = "Υβριδικοί σταθμοί νησιών"
+reference_mw = 4
+
+[[tech.layer]]
+layer = "V_SDI_R_ISLANDS_HYBRID_ALL"
+power = "power_mw"
+station = "aa"
+
+[reference]
+name = "ΔΑΠΕΕΠ, Ετήσιο Δελτίο ΕΛΑΠΕ 2025, Εγκατεστημένη Ισχύς Μονάδων ΑΠΕ, Επικράτεια (ΔΣ και ΜΔΝ), Δεκέμβριος 2025"
+url = "https://www.dapeep.gr/wp-content/uploads/2026/05/34_ANNUAL_2025_min_DELTIO_ELAPE-1.pdf"
+month = "2025-12"
+min_coverage = 0.85
+
+[admin]
+name = "ELSTAT, permanent population by settlement 2021, the identical copy kept in the EGSUPF repository"
+url = "https://raw.githubusercontent.com/uomoathens/egsupf/main/data/reference/MON_PLI_DHM_OIKISN_2021.xlsx"
+sha256 = "7bca25fef57294a7b9a75531658d530187622e03e084460082de3d6be79d5534"
+
+[municipalities]
+name = "ELSTAT, boundaries of the Kallikratis municipalities for the 2021 Census, the identical copy kept in the EGSUPF repository"
+url = "https://raw.githubusercontent.com/uomoathens/egsupf/main/data/reference/DHMOI_2021.zip"
+sha256 = "b16817eb6f1a2c2527a598c3d7e6c0a16a4bc017f756d64ceedcb963d96d1174"
+code = "CODE"
+name_field = "NAME_GR"
+expected = 333
+
+[flood]
+name = "JRC, Copernicus EMS (EFAS), River flood hazard maps for Europe and the Mediterranean Basin region, version 3"
+base_url = "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-EFAS/flood_hazard/"
+depth_file = "Europe_RP{rp}_filled_depth.tif"
+permanent_file = "Europe_permanent_water_bodies.tif"
+spurious_file = "Europe_spurious_depth_areas.tif"
+doi = "https://doi.org/10.2905/1D128B6C-A4EE-4858-9E34-6210707F3C81"
+licence = "Open Data Commons Open Database License v1.0"
+return_period = 100
+deep_m = 1.0
+
+[effis]
+name = "Copernicus EFFIS, burnt areas"
+url = "https://forest-fire.emergency.copernicus.eu/downloads/data.request.form/effis_layer.zip"
+licence = "https://forest-fire.emergency.copernicus.eu/about-effis/data-license"
+date_fields = ["FIREDATE", "firedate", "FIRE_DATE", "INITIALDATE", "initialdate"]
+id_fields = ["id", "ID", "FIRE_ID", "fire_id", "OBJECTID"]
+first_year = 2016
+max_unparsed_share = 0.01
+near_m = 1000
+
+[analysis]
+crs = 3035
+
+[validation]
+outside_share_max = 0.01
