@@ -99,6 +99,9 @@ def main(argv: list[str] | None = None) -> int:
     pg = sub.add_parser("energy", help="operating power stations of the RAAEY geoportal in the flood and fire zones of every region of Greece, stated only where they cover the DAPEEP capacity")
     pg.add_argument("--config", default="config/energy.toml")
     pg.add_argument("--out", default="results/energy")
+    pi = sub.add_parser("insurance", help="the EIOPA insurance protection gap for Greece next to the built-up surface in the flood and fire zones, without any loss in euro below the national level")
+    pi.add_argument("--config", default="config/insurance.toml")
+    pi.add_argument("--out", default="results/insurance")
     pk = sub.add_parser("crops-check", help="placebo and unseen-Summer checks of the crops heat estimates")
     pk.add_argument("--config", default="config/crops-check.toml")
     pk.add_argument("--out", default="results/crops-check")
@@ -200,6 +203,13 @@ def main(argv: list[str] | None = None) -> int:
 
         summary = run_g(Path(args.config), Path(args.out))
         print(f"Energy done: stated {', '.join(summary['stated'])}")
+    elif args.command == "insurance":
+        from pathlib import Path
+
+        from thrive.data.insurance import run as run_i
+
+        summary = run_i(Path(args.config), Path(args.out))
+        print(f"Insurance done: EIOPA version {summary['eiopa_version']}, all perils insured {summary['all_perils']['insured_pct']:.1f}%")
     elif args.command == "crops-check":
         from pathlib import Path
 

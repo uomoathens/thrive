@@ -1,0 +1,47 @@
+[eiopa]
+name = "EIOPA, Dashboard on insurance protection gap for natural catastrophes, input data (EIOPA-BoS-24-474, last updated 5 December 2025)"
+url = "https://www.eiopa.europa.eu/document/download/d507df26-1ee3-43f8-858e-ad1882bc89de_en?filename=EIOPA-BoS-24-474_PowerBI%20input%20dashboard%20on%20insurance%20protectiongap.xlsx"
+page = "https://www.eiopa.europa.eu/tools-and-data/dashboard-insurance-protection-gap-natural-catastrophes_en"
+licence = "https://www.eiopa.europa.eu/legal-notice_en"
+country = "EL"
+min_version = 2025
+historical_sheet = "Historical and estimated pg"
+scheme_sheet = "Country insurance scheme"
+perils = ["Earthquake", "Flood*", "Wildfire", "Windstorm", "Coastal Flood"]
+share_tolerance_points = 1.5
+
+[[link]]
+peril = "Flood*"
+name = "Πλημμύρα"
+measures = ["wet", "rare", "deep"]
+
+[[link]]
+peril = "Wildfire"
+name = "Πυρκαγιά"
+measures = ["burnt"]
+
+[[link]]
+peril = "Earthquake"
+name = "Σεισμός"
+measures = []
+
+[[link]]
+peril = "Windstorm"
+name = "Ανεμοθύελλα"
+measures = []
+
+[speech]
+name = "EIOPA, «NatCat Reality Check», ομιλία της Προέδρου Petra Hielkema, Αθήνα, 10.06.2026"
+url = "https://www.eiopa.europa.eu/natcat-reality-check-2026-06-10_en"
+
+[regulation]
+name = "COM(2026) 730 final, Παράρτημα V, δείκτης 3: ποσοστό των μη ασφαλισμένων οικονομικών ζημιών που σχετίζονται με το κλίμα (δείκτης σε επίπεδο Ένωσης)"
+url = "https://data.consilium.europa.eu/doc/document/ST-15079-2026-ADD-1/en/pdf"
+
+[buildings]
+dir = "results/buildings"
+
+[admin]
+name = "ELSTAT, permanent population by settlement 2021, the identical copy kept in the EGSUPF repository"
+url = "https://raw.githubusercontent.com/uomoathens/egsupf/main/data/reference/MON_PLI_DHM_OIKISN_2021.xlsx"
+sha256 = "7bca25fef57294a7b9a75531658d530187622e03e084460082de3d6be79d5534"
