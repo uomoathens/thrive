@@ -1,0 +1,70 @@
+[entsoe]
+name = "ENTSO-E Transparency Platform, Installed Capacity per Production Unit (14.1.B)"
+api = "https://web-api.tp.entsoe.eu/api"
+document_type = "A71"
+process_type = "A33"
+domain = "10YGR-HTSO-----Y"
+token_env = "ENTSOE_TOKEN"
+terms = "https://transparency.entsoe.eu/content/static_content/Static%20content/terms%20and%20conditions/terms%20and%20conditions.html"
+
+[entsoe.types]
+B02 = "Λιγνίτης"
+B03 = "Αέριο από άνθρακα"
+B04 = "Φυσικό αέριο"
+B05 = "Λιθάνθρακας"
+B06 = "Πετρέλαιο"
+B10 = "Αντλησιοταμίευση"
+B11 = "Υδροηλεκτρικά ροής"
+B12 = "Υδροηλεκτρικά ταμιευτήρα"
+B14 = "Πυρηνικά"
+B17 = "Απόβλητα"
+B20 = "Άλλα"
+
+[jrc]
+name = "JRC Open Power Plants Database (JRC-PPDB-OPEN), version 1.0, units with coordinates"
+url = "https://zenodo.org/records/3574566/files/JRC-PPDB-OPEN.ver1.0.zip?download=1"
+sha256 = "3eb7cec2c6960ae4aeff2614cd8cf732cf39ef94eb1b64f9e0af97573fd38e65"
+doi = "https://doi.org/10.5281/zenodo.3574566"
+licence = "CC BY 4.0"
+member = "JRC_OPEN_UNITS.csv"
+country = "Greece"
+
+[placement]
+snap_m = 2000
+
+[admin]
+name = "ELSTAT, permanent population by settlement 2021, the identical copy kept in the EGSUPF repository"
+url = "https://raw.githubusercontent.com/uomoathens/egsupf/main/data/reference/MON_PLI_DHM_OIKISN_2021.xlsx"
+sha256 = "7bca25fef57294a7b9a75531658d530187622e03e084460082de3d6be79d5534"
+
+[municipalities]
+name = "ELSTAT, boundaries of the Kallikratis municipalities for the 2021 Census, the identical copy kept in the EGSUPF repository"
+url = "https://raw.githubusercontent.com/uomoathens/egsupf/main/data/reference/DHMOI_2021.zip"
+sha256 = "b16817eb6f1a2c2527a598c3d7e6c0a16a4bc017f756d64ceedcb963d96d1174"
+code = "CODE"
+name_field = "NAME_GR"
+expected = 333
+
+[flood]
+name = "JRC, Copernicus EMS (EFAS), River flood hazard maps for Europe and the Mediterranean Basin region, version 3"
+base_url = "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-EFAS/flood_hazard/"
+depth_file = "Europe_RP{rp}_filled_depth.tif"
+permanent_file = "Europe_permanent_water_bodies.tif"
+spurious_file = "Europe_spurious_depth_areas.tif"
+doi = "https://doi.org/10.2905/1D128B6C-A4EE-4858-9E34-6210707F3C81"
+licence = "Open Data Commons Open Database License v1.0"
+return_period = 100
+deep_m = 1.0
+
+[effis]
+name = "Copernicus EFFIS, burnt areas"
+url = "https://forest-fire.emergency.copernicus.eu/downloads/data.request.form/effis_layer.zip"
+licence = "https://forest-fire.emergency.copernicus.eu/about-effis/data-license"
+date_fields = ["FIREDATE", "firedate", "FIRE_DATE", "INITIALDATE", "initialdate"]
+id_fields = ["id", "ID", "FIRE_ID", "fire_id", "OBJECTID"]
+first_year = 2016
+max_unparsed_share = 0.01
+near_m = 1000
+
+[analysis]
+crs = 3035

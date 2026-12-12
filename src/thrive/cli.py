@@ -99,6 +99,9 @@ def main(argv: list[str] | None = None) -> int:
     pg = sub.add_parser("energy", help="operating power stations of the RAAEY geoportal in the flood and fire zones of every region of Greece, stated only where they cover the DAPEEP capacity")
     pg.add_argument("--config", default="config/energy.toml")
     pg.add_argument("--out", default="results/energy")
+    pu = sub.add_parser("energy-units", help="thermal and large hydro production units of ENTSO-E in the flood and fire zones of every region of Greece")
+    pu.add_argument("--config", default="config/energy-units.toml")
+    pu.add_argument("--out", default="results/energy-units")
     pi = sub.add_parser("insurance", help="the EIOPA insurance protection gap for Greece next to the built-up surface in the flood and fire zones, without any loss in euro below the national level")
     pi.add_argument("--config", default="config/insurance.toml")
     pi.add_argument("--out", default="results/insurance")
@@ -203,6 +206,13 @@ def main(argv: list[str] | None = None) -> int:
 
         summary = run_g(Path(args.config), Path(args.out))
         print(f"Energy done: stated {', '.join(summary['stated'])}")
+    elif args.command == "energy-units":
+        from pathlib import Path
+
+        from thrive.data.energy_units import run as run_u
+
+        summary = run_u(Path(args.config), Path(args.out))
+        print(f"Energy units done: {summary['units_counted']} units, {summary['mw_counted']:,.0f} MW, ENTSO-E {summary['entsoe_year']}")
     elif args.command == "insurance":
         from pathlib import Path
 
