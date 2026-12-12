@@ -22,6 +22,10 @@ from thrive.data.phase_c import fire_polygons, region_polygons
 MEASURES = ["ha", "wet", "deep", "burnt", "hot"]
 
 
+def gr_num(v: float, digits: int = 0) -> str:
+    return f"{v:,.{digits}f}".replace(",", "#").replace(".", ",").replace("#", ".")
+
+
 def load_config(path: Path) -> dict:
     return tomllib.loads(Path(path).read_text(encoding="utf-8"))
 
@@ -737,7 +741,7 @@ def run(config_path: Path, out_dir: Path, fetcher: Fetcher = fetch, tile_paths: 
         f"Πλημμύρα: ζώνη {rp} ετών του JRC (EFAS, έκδοση 3), χωρίς τα μόνιμα νερά· βάθος {float(fc['deep_m']):g} m και άνω εκτός των περιοχών που το JRC σημειώνει ως αναξιόπιστες.",
         f"Πυρκαγιές: καμένες εκτάσεις EFFIS από το {first_fire}· έκταση που κάηκε δύο φορές μετρά μία φορά.",
         f"Καύσωνας: {rule}, στο τετράγωνο 1 km, από τη μέγιστη θερμοκρασία του Ευρωπαϊκού Παρατηρητηρίου Ξηρασίας (Copernicus, JRC MARS, πλέγμα 10 km), όπως στη μελέτη καυσώνων του THRIVE.",
-        f"Τετράγωνα που απέχουν περισσότερο από {float(ht['max_nearest_km']):g} km από έγκυρο εικονοστοιχείο θερμοκρασίας μένουν χωρίς στοιχεία καυσώνα και δεν μετρώνται ως εκτεθειμένα. Πλήθος τετραγώνων: {int(np.isnan(mean_days.to_numpy()).sum())}, με {no_heat_ha:,.1f} εκτάρια όλων των ομάδων.",
+        f"Τετράγωνα που απέχουν περισσότερο από {float(ht['max_nearest_km']):g} km από έγκυρο εικονοστοιχείο θερμοκρασίας μένουν χωρίς στοιχεία καυσώνα και δεν μετρώνται ως εκτεθειμένα. Πλήθος τετραγώνων: {int(np.isnan(mean_days.to_numpy()).sum())}, με {gr_num(no_heat_ha, 1)} εκτάρια όλων των ομάδων.",
         "Όρια Δήμων: ΕΛΣΤΑΤ, Απογραφή 2021· Περιφερειακές Ενότητες και Περιφέρειες: ΕΛΣΤΑΤ, Μόνιμος πληθυσμός 2021.",
     ]})
     with pd.ExcelWriter(out_dir / "crops-national.xlsx") as xw:

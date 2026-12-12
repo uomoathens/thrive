@@ -17,6 +17,10 @@ from thrive.data.phase_c import fire_polygons
 MEASURES = ["all", "wet", "deep", "burnt", "near"]
 
 
+def gr_num(v: float, digits: int = 0) -> str:
+    return f"{v:,.{digits}f}".replace(",", "#").replace(".", ",").replace("#", ".")
+
+
 def wfs_url(cfg: dict, layer: str) -> str:
     params = [("service", "WFS"), ("version", "2.0.0"), ("request", "GetFeature"), ("typeNames", f"{cfg['workspace']}:{layer}"), ("outputFormat", "application/json"), ("srsName", cfg["srs"])]
     return cfg["wfs"] + "?" + urllib.parse.urlencode(params)
@@ -296,7 +300,7 @@ def run(config_path: Path, out_dir: Path, fetcher: Fetcher = fetch, flood_paths:
     for ex in cfg.get("external", []):
         ref_mw = float(ex["mw"])
         rel = abs(tech_mw[ex["tech"]] - ref_mw) / ref_mw
-        result_checks.append({"check": f"{ex['tech']} against {ex['name']} (MW)", "thrive": tech_mw[ex["tech"]], "reference": ref_mw, "difference_rel": rel, "tolerance": float(ex["tolerance"]), "passed": bool(rel <= float(ex["tolerance"]))})
+        result_checks.append({"check": f"Operating {ex['tech']} capacity against {ex['name']} (MW)", "thrive": tech_mw[ex["tech"]], "reference": ref_mw, "difference_rel": rel, "tolerance": float(ex["tolerance"]), "passed": bool(rel <= float(ex["tolerance"]))})
     total_mw = float(pts["mw"].sum())
     out_mw = float(pts.loc[pts["mid"] < 0, "mw"].sum())
     share = out_mw / total_mw if total_mw else 0.0
@@ -369,7 +373,7 @@ def run(config_path: Path, out_dir: Path, fetcher: Fetcher = fetch, flood_paths:
         "Μέτρηση έκθεσης, όχι εκτίμηση ζημιάς.",
         "Σταθμοί με άδεια λειτουργίας στον Γεωπληροφοριακό Χάρτη της ΡΑΑΕΥ. Οι θερμικοί σταθμοί και τα μεγάλα υδροηλεκτρικά δεν περιλαμβάνονται στον χάρτη και δεν μετρώνται εδώ.",
         f"Μια τεχνολογία δηλώνεται μόνο όταν η ισχύς της στον χάρτη φτάνει τουλάχιστον το {min_cov:.0%} της ισχύος που δίνει ο ΔΑΠΕΕΠ για όλη τη χώρα ({ref['month']}). Οι υπόλοιπες εμφανίζονται στο φύλλο «Μερική κάλυψη» και αφορούν μόνο τους αδειοδοτημένους σταθμούς.",
-        *[f"Κάλυψη πάνω από 100% σημαίνει ότι ο χάρτης έχει περισσότερη ισχύ από όση καταγράφει ο ΔΑΠΕΕΠ. Για {ex['tech']} η ισχύς συγκρίνεται και με: {ex['name']} ({float(ex['mw']):,.0f} MW, όριο διαφοράς {float(ex['tolerance']):.0%})." for ex in cfg.get("external", [])],
+        *[f"Κάλυψη πάνω από 100% σημαίνει ότι ο χάρτης έχει περισσότερη ισχύ από όση καταγράφει ο ΔΑΠΕΕΠ. {next(t['name'] for t in techs if t['key'] == ex['tech'])}: η ισχύς συγκρίνεται και με: {ex['name']} ({gr_num(float(ex['mw']))} MW, όριο διαφοράς {float(ex['tolerance']):.0%})." for ex in cfg.get("external", [])],
         "Τα αιολικά τοποθετούνται με τις ανεμογεννήτριές τους· οι άλλοι σταθμοί με τον χώρο τους, με την ισχύ μοιρασμένη ομοιόμορφα.",
         f"Πλημμύρα: ζώνη {rp} ετών του JRC (EFAS, έκδοση 3), χωρίς τα μόνιμα νερά· βάθος {deep_m:g} m και άνω εκτός των περιοχών που το JRC σημειώνει ως αναξιόπιστες.",
         f"Πυρκαγιές: καμένες εκτάσεις EFFIS από το {first_fire}, και απόσταση έως {near_m:g} m από αυτές.",
