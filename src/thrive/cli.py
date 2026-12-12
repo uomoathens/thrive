@@ -105,6 +105,9 @@ def main(argv: list[str] | None = None) -> int:
     pi = sub.add_parser("insurance", help="the EIOPA insurance protection gap for Greece next to the built-up surface in the flood and fire zones, without any loss in euro below the national level")
     pi.add_argument("--config", default="config/insurance.toml")
     pi.add_argument("--out", default="results/insurance")
+    pc = sub.add_parser("communications", help="household coverage by 5G and fibre of every region of Greece (European Commission, NUTS 2) beside its built-up surface in the flood and fire zones")
+    pc.add_argument("--config", default="config/communications.toml")
+    pc.add_argument("--out", default="results/communications")
     pk = sub.add_parser("crops-check", help="placebo and unseen-Summer checks of the crops heat estimates")
     pk.add_argument("--config", default="config/crops-check.toml")
     pk.add_argument("--out", default="results/crops-check")
@@ -220,6 +223,13 @@ def main(argv: list[str] | None = None) -> int:
 
         summary = run_i(Path(args.config), Path(args.out))
         print(f"Insurance done: EIOPA version {summary['eiopa_version']}, all perils insured {summary['all_perils']['insured_pct']:.1f}%")
+    elif args.command == "communications":
+        from pathlib import Path
+
+        from thrive.data.communications import run as run_c
+
+        summary = run_c(Path(args.config), Path(args.out))
+        print(f"Communications done: 5G at 3.4 to 3.8 GHz {summary['national']['g5_mid_pct']:.1f}% of households, FTTP {summary['national']['fttp_pct']:.1f}%")
     elif args.command == "crops-check":
         from pathlib import Path
 

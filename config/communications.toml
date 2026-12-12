@@ -1,0 +1,56 @@
+[kpi]
+name = "European Commission, Digital Decade 2026, Connectivity KPIs at NUTS 2 level (Connectivity Coverage in Europe 2025 study, mid-2025)"
+url = "https://ec.europa.eu/newsroom/dae/redirection/document/129743"
+page = "https://digital-strategy.ec.europa.eu/en/library/digital-decade-2026-connectivity-coverage-europe-2025-report"
+sha256 = "2ba1b1af51b4d27a703e4e5495ec89724d26bd6584a6b56244d8ecb7f54e079a"
+licence = "CC BY 4.0, European Union 2026"
+sheet = "Data source"
+country = "EL"
+
+[kpi.columns]
+country = "Country code"
+nuts2 = "NUTS2 Code"
+type = "Type"
+households = "Base HH"
+vhcn = "Overall FTTP & DOCSIS 3.1 coverage"
+fttp = "FTTP"
+g5 = "5G"
+g5_mid = "5G in the 3.4 - 3.8 GHz band"
+
+[dataset]
+name = "European Commission, Connectivity Coverage in Europe 2025, final dataset (Grant Thornton and LS telcom)"
+url = "https://ec.europa.eu/newsroom/dae/redirection/document/129761"
+sha256 = "053c29aac1613deef2a8b799cce2d7cc7a805d5d93cb1f9e898fb82e49511181"
+sheet = "Data"
+country = "Greece"
+year = "2025"
+tolerance = 0.005
+
+[dataset.metrics]
+households = "Households"
+fttp = "FTTP"
+g5 = "5G"
+g5_mid = "5G in the 3.4-3.8 GHz band"
+
+[regions]
+"11" = "EL51"
+"12" = "EL52"
+"21" = "EL53"
+"22" = "EL54"
+"31" = "EL61"
+"32" = "EL64"
+"41" = "EL62"
+"42" = "EL63"
+"43" = "EL65"
+"51" = "EL30"
+"61" = "EL41"
+"62" = "EL42"
+"71" = "EL43"
+
+[buildings]
+dir = "results/buildings"
+
+[admin]
+name = "ELSTAT, permanent population by settlement 2021, the identical copy kept in the EGSUPF repository"
+url = "https://raw.githubusercontent.com/uomoathens/egsupf/main/data/reference/MON_PLI_DHM_OIKISN_2021.xlsx"
+sha256 = "7bca25fef57294a7b9a75531658d530187622e03e084460082de3d6be79d5534"
